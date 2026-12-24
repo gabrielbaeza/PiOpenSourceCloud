@@ -53,9 +53,13 @@ PiOpenSourceCloud/
     └── .sync_state.json # Persisted folder sync flags
 
 
-***quick start***
+<details>
+<summary><strong>Quick Start (click to expand)</strong></summary>
+
+```bash
 cd ~/PiOpenSourceCloud
 python3 -m venv env
 ./env/bin/pip install fastapi uvicorn python-multipart requests yt-dlp
 ollama pull llama3.2:1b
 ./env/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8000
+
