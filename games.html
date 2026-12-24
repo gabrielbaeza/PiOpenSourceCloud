@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PiVault - Games with AI</title>
+    <style>
+        :root {
+            --bg-deep: #0d0f12;
+            --panel-bg: #14181c;
+            --border-color: #222930;
+            --accent-blue: #3b82f6;
+            --accent-blue-hover: #2563eb;
+            --accent-success: #22c55e;
+            --accent-orange: #f97316;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-yellow: #eab308;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --input-bg: #1e252b;
+            --danger-red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .navigation-header {
+            max-width: 1000px;
+            margin: 0 auto 24px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        .nav-tabs { 
+            display: flex; 
+            gap: 8px; 
+            flex-wrap: wrap; 
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-main);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .nav-btn.active {
+            background: var(--panel-bg);
+            color: var(--text-main);
+            border-color: var(--border-color);
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        /* GAME SELECTOR */
+        .games-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .game-card {
+            background: #0f1419;
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            text-align: center;
+        }
+
+        .game-card:hover {
+            background: #15191f;
+            border-color: var(--accent-blue);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);
+        }
+
+        .game-icon {
+            font-size: 3.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .game-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .game-description {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .game-container {
+            display: none;
+        }
+
+        .game-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .game-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .back-btn {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover {
+            background: var(--input-bg);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .game-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* TIC TAC TOE STYLES */
+        .ttt-container {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .ttt-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin: 20px auto 24px;
+        }
+
+        .ttt-cell {
+            aspect-ratio: 1;
+            background: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            color: var(--accent-blue);
+        }
+
+        .ttt-cell:hover:not(:disabled) {
+            background: #15191f;
+            border-color: var(--accent-blue);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .ttt-cell.x { color: var(--accent-blue); }
+        .ttt-cell.o { color: var(--accent-success); }
+        .ttt-cell:disabled { cursor: not-allowed; }
+
+        .ttt-status {
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin: 20px 0;
+            min-height: 28px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .ttt-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        /* BLOCK BLAST STYLES */
+        .blockblast-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .blockblast-header {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .blockblast-board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: #0f1419;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .blockblast-cell {
+            aspect-ratio: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .blockblast-cell.filled {
+            color: white;
+            border-color: transparent;
+            font-weight: 600;
+            background: var(--accent-blue);
+        }
+
+        .blockblast-cell.filled.color-1 { background: #ef4444; }
+        .blockblast-cell.filled.color-2 { background: var(--accent-blue); }
+        .blockblast-cell.filled.color-3 { background: var(--accent-success); }
+        .blockblast-cell.filled.color-4 { background: var(--accent-orange); }
+        .blockblast-cell.filled.color-5 { background: var(--accent-purple); }
+        .blockblast-cell.filled.color-6 { background: var(--accent-pink); }
+        .blockblast-cell.filled.color-7 { background: var(--accent-yellow); color: #000; }
+
+        .blockblast-log {
+            background: #0f1419;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .log-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-entry.cleared {
+            color: var(--accent-success);
+            font-weight: 600;
+        }
+
+        .log-entry.block {
+            color: var(--accent-blue);
+        }
+
+        .blockblast-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        /* BUTTONS */
+        button {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        button:hover {
+            background: var(--accent-blue-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        button:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            opacity: 0.5;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: var(--input-bg);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid var(--accent-blue);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--accent-blue);
+            font-weight: 600;
+            margin-left: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .games-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-icon {
+                font-size: 2.5rem;
+            }
+
+            .ttt-board {
+                gap: 8px;
+            }
+
+            .blockblast-board {
+                gap: 4px;
+            }
+
+            .blockblast-header {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navigation-header">
+        <h1 style="font-size: 1.3rem; margin: 0;">🎮 Game Hub</h1>
+        <div class="nav-tabs">
+            <a href="/" class="nav-btn">🤖 Local AI</a>
+            <a href="/files-ui" class="nav-btn">📂 Files</a>
+            <a href="/settings.html" class="nav-btn">⚙️ Settings</a>
+            <a href="/games.html" class="nav-btn active">🎮 Games</a>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="panel">
+            <!-- GAME SELECTOR -->
+            <div id="gameSelector">
+                <div style="margin-bottom: 24px;">
+                    <h2 style="margin: 0 0 8px; font-size: 1.3rem; font-weight: 700;">Choose Your Challenge</h2>
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">Play against your local AI running on Raspberry Pi 5</p>
+                </div>
+
+                <div class="games-selector">
+                    <div class="game-card" onclick="selectGame('tictactoe')">
+                        <div class="game-icon">⭕</div>
+                        <div class="game-name">Tic Tac Toe</div>
+                        <div class="game-description">Classic strategy. Can you beat the AI?</div>
+                    </div>
+
+                    <div class="game-card" onclick="selectGame('blockblast')">
+                        <div class="game-icon">🧱</div>
+                        <div class="game-name">Block Blast</div>
+                        <div class="game-description">Watch AI solve the puzzle</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIC TAC TOE -->
+            <div id="tictactoeGame" class="game-container">
+                <div class="game-header">
+                    <h2 class="game-title">⭕ Tic Tac Toe</h2>
+                    <button class="back-btn" onclick="backToSelector()">← Back to Games</button>
+                </div>
+
+                <div class="game-info">
+                    🎯 <strong>You are X (blue)</strong>, AI is O (green). Make your move and the AI will respond. First to get three in a row wins!
+                </div>
+
+                <div class="ttt-container">
+                    <div class="ttt-status" id="tttStatus">Your turn! Click a cell to start.</div>
+
+                    <div class="ttt-board" id="tttBoard">
+                        <button class="ttt-cell" data-index="0" onclick="tttMove(0)"></button>
+                        <button class="ttt-cell" data-index="1" onclick="tttMove(1)"></button>
+                        <button class="ttt-cell" data-index="2" onclick="tttMove(2)"></button>
+                        <button class="ttt-cell" data-index="3" onclick="tttMove(3)"></button>
+                        <button class="ttt-cell" data-index="4" onclick="tttMove(4)"></button>
+                        <button class="ttt-cell" data-index="5" onclick="tttMove(5)"></button>
+                        <button class="ttt-cell" data-index="6" onclick="tttMove(6)"></button>
+                        <button class="ttt-cell" data-index="7" onclick="tttMove(7)"></button>
+                        <button class="ttt-cell" data-index="8" onclick="tttMove(8)"></button>
+                    </div>
+
+                    <div class="ttt-controls">
+                        <button onclick="resetTTT()">🔄 New Game</button>
+                        <button class="btn-secondary" onclick="undoLastMove()">↶ Undo</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOCK BLAST AI -->
+            <div id="blockblastGame" class="game-container">
+                <div class="game-header">
+                    <h2 class="game-title">🧱 Block Blast AI</h2>
+                    <button class="back-btn" onclick="backToSelector()">← Back to Games</button>
+                </div>
+
+                <div class="game-info">
+                    🤖 <strong>AI-Only Mode:</strong> Watch the AI play Block Blast! It will place blocks, complete lines, and try to maximize its score. Blocks are color-coded and placed with AI strategy.
+                </div>
+
+                <div class="blockblast-container">
+                    <div class="blockblast-header">
+                        <div class="stat-box">
+                            <div class="stat-label">Score</div>
+                            <div class="stat-value" id="bbScore">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Lines</div>
+                            <div class="stat-value" id="bbLines">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Blocks</div>
+                            <div class="stat-value" id="bbBlocks">0</div>
+                        </div>
+                    </div>
+
+                    <div class="blockblast-board" id="blockblastBoard"></div>
+
+                    <div class="blockblast-log" id="blockblastLog">
+                        <div class="log-entry">Game started... AI thinking...</div>
+                    </div>
+
+                    <div class="blockblast-controls">
+                        <button onclick="startBlockBlastAI()">▶️ Start</button>
+                        <button class="btn-secondary" onclick="pauseBlockBlastAI()">⏸️ Pause</button>
+                        <button class="btn-secondary" onclick="resetBlockBlast()">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== GAME STATE ==========
+        let currentGame = 'selector';
+        let tttBoard = ['', '', '', '', '', '', '', '', ''];
+        let tttHistory = [];
+        let tttGameActive = true;
+        let tttPlayerTurn = true;
+
+        let blockblastBoard = Array(36).fill(0); // 6x6 grid
+        let blockblastScore = 0;
+        let blockblastLines = 0;
+        let blockblastBlocks = 0;
+        let blockblastGameRunning = false;
+        let blockblastAnimationId = null;
+
+        // Block patterns (Tetris-like pieces)
+        const BLOCK_PATTERNS = [
+            { name: 'I-piece', shape: [[1, 1, 1, 1]], width: 4, height: 1, color: 1 },
+            { name: 'O-piece', shape: [[1, 1], [1, 1]], width: 2, height: 2, color: 2 },
+            { name: 'T-piece', shape: [[1, 1, 1], [0, 1, 0]], width: 3, height: 2, color: 3 },
+            { name: 'L-piece', shape: [[1, 0], [1, 0], [1, 1]], width: 2, height: 3, color: 4 },
+            { name: 'J-piece', shape: [[0, 1], [0, 1], [1, 1]], width: 2, height: 3, color: 5 },
+            { name: 'S-piece', shape: [[0, 1, 1], [1, 1, 0]], width: 3, height: 2, color: 6 },
+            { name: 'Z-piece', shape: [[1, 1, 0], [0, 1, 1]], width: 3, height: 2, color: 7 }
+        ];
+
+        // ========== GAME SELECTION ==========
+        function selectGame(game) {
+            currentGame = game;
+            document.getElementById('gameSelector').style.display = 'none';
+            document.getElementById('tictactoeGame').classList.remove('active');
+            document.getElementById('blockblastGame').classList.remove('active');
+
+            if (game === 'tictactoe') {
+                document.getElementById('tictactoeGame').classList.add('active');
+                resetTTT();
+            } else if (game === 'blockblast') {
+                document.getElementById('blockblastGame').classList.add('active');
+                resetBlockBlast();
+            }
+        }
+
+        function backToSelector() {
+            currentGame = 'selector';
+            if (blockblastGameRunning) pauseBlockBlastAI();
+            document.getElementById('gameSelector').style.display = 'block';
+            document.getElementById('tictactoeGame').classList.remove('active');
+            document.getElementById('blockblastGame').classList.remove('active');
+        }
+
+        // ========== TIC TAC TOE GAME ==========
+        function resetTTT() {
+            tttBoard = ['', '', '', '', '', '', '', '', ''];
+            tttHistory = [];
+            tttGameActive = true;
+            tttPlayerTurn = true;
+            updateTTTDisplay();
+            updateTTTStatus('Your turn! Click a cell to start.');
+        }
+
+        function updateTTTDisplay() {
+            const cells = document.querySelectorAll('.ttt-cell');
+            cells.forEach((cell, index) => {
+                cell.textContent = tttBoard[index];
+                cell.className = 'ttt-cell';
+                if (tttBoard[index] === 'X') cell.classList.add('x');
+                if (tttBoard[index] === 'O') cell.classList.add('o');
+                cell.disabled = !tttGameActive || tttBoard[index] !== '' || !tttPlayerTurn;
+            });
+        }
+
+        function updateTTTStatus(message) {
+            document.getElementById('tttStatus').textContent = message;
+        }
+
+        function checkTTTWinner() {
+            const lines = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+
+            for (let line of lines) {
+                const [a, b, c] = line;
+                if (tttBoard[a] && tttBoard[a] === tttBoard[b] && tttBoard[a] === tttBoard[c]) {
+                    return tttBoard[a];
+                }
+            }
+            return tttBoard.includes('') ? null : 'draw';
+        }
+
+        function tttMove(index) {
+            if (!tttGameActive || !tttPlayerTurn || tttBoard[index] !== '') return;
+
+            tttHistory.push([...tttBoard]);
+            tttBoard[index] = 'X';
+            updateTTTDisplay();
+
+            const winner = checkTTTWinner();
+            if (winner === 'X') {
+                tttGameActive = false;
+                updateTTTStatus('🎉 You won! Impressive!');
+                return;
+            }
+            if (winner === 'draw') {
+                tttGameActive = false;
+                updateTTTStatus("🤝 Draw game! Well played.");
+                return;
+            }
+
+            tttPlayerTurn = false;
+            updateTTTStatus('AI is thinking...');
+            setTimeout(tttAIMove, 600);
+        }
+
+        function tttAIMove() {
+            const availableMoves = tttBoard.map((cell, idx) => cell === '' ? idx : null).filter(v => v !== null);
+            if (availableMoves.length === 0) return;
+
+            let move = null;
+
+            // Try to win
+            for (let i of availableMoves) {
+                const temp = [...tttBoard];
+                temp[i] = 'O';
+                if (checkWinLine(temp, 'O')) {
+                    move = i;
+                    break;
+                }
+            }
+
+            // Block player
+            if (!move) {
+                for (let i of availableMoves) {
+                    const temp = [...tttBoard];
+                    temp[i] = 'X';
+                    if (checkWinLine(temp, 'X')) {
+                        move = i;
+                        break;
+                    }
+                }
+            }
+
+            // Play strategic positions
+            if (!move) {
+                const strategic = [4, 0, 2, 6, 8].filter(i => availableMoves.includes(i));
+                move = strategic[0] || availableMoves[0];
+            }
+
+            tttBoard[move] = 'O';
+            updateTTTDisplay();
+
+            const winner = checkTTTWinner();
+            if (winner === 'O') {
+                tttGameActive = false;
+                updateTTTStatus('🤖 AI won! Try again?');
+            } else if (winner === 'draw') {
+                tttGameActive = false;
+                updateTTTStatus("🤝 Draw game!");
+            } else {
+                tttPlayerTurn = true;
+                updateTTTStatus('Your turn!');
+            }
+        }
+
+        function checkWinLine(board, player) {
+            const lines = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            return lines.some(line => {
+                const [a, b, c] = line;
+                return board[a] === player && board[b] === player && board[c] === player;
+            });
+        }
+
+        function undoLastMove() {
+            if (tttHistory.length === 0) return;
+            tttBoard = tttHistory.pop();
+            tttGameActive = true;
+            tttPlayerTurn = true;
+            updateTTTDisplay();
+            updateTTTStatus('Move undone! Your turn.');
+        }
+
+        // ========== BLOCK BLAST AI GAME ==========
+        function resetBlockBlast() {
+            blockblastBoard = Array(36).fill(0);
+            blockblastScore = 0;
+            blockblastLines = 0;
+            blockblastBlocks = 0;
+            blockblastGameRunning = false;
+            updateBlockBlastDisplay();
+            clearBlockBlastLog();
+            addBlockBlastLog('Game reset. Click Start to begin!', 'block');
+        }
+
+        function updateBlockBlastDisplay() {
+            const grid = document.getElementById('blockblastBoard');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 36; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'blockblast-cell';
+                const value = blockblastBoard[i];
+                if (value > 0) {
+                    cell.classList.add('filled', `color-${value}`);
+                    cell.textContent = value;
+                }
+                grid.appendChild(cell);
+            }
+
+            document.getElementById('bbScore').textContent = blockblastScore;
+            document.getElementById('bbLines').textContent = blockblastLines;
+            document.getElementById('bbBlocks').textContent = blockblastBlocks;
+        }
+
+        function startBlockBlastAI() {
+            if (blockblastGameRunning) return;
+            blockblastGameRunning = true;
+            addBlockBlastLog('AI starting moves...', 'block');
+            blockblastAIGameLoop();
+        }
+
+        function pauseBlockBlastAI() {
+            blockblastGameRunning = false;
+            if (blockblastAnimationId) cancelAnimationFrame(blockblastAnimationId);
+            addBlockBlastLog('Game paused.', 'block');
+        }
+
+        function blockblastAIGameLoop() {
+            if (!blockblastGameRunning) return;
+
+            // AI makes a move
+            makeBlockBlastAIMove();
+            
+            // Check for completed lines
+            checkBlockBlastLines();
+
+            // Continue game loop
+            blockblastAnimationId = setTimeout(() => blockblastAIGameLoop(), 1500);
+        }
+
+        function makeBlockBlastAIMove() {
+            const pattern = BLOCK_PATTERNS[Math.floor(Math.random() * BLOCK_PATTERNS.length)];
+            
+            // Find valid positions to place the block
+            const validPositions = findValidPositions(pattern);
+            
+            if (validPositions.length === 0) {
+                addBlockBlastLog('No valid positions. Game over!', 'cleared');
+                blockblastGameRunning = false;
+                return;
+            }
+
+            // AI picks a random valid position
+            const position = validPositions[Math.floor(Math.random() * validPositions.length)];
+            
+            // Place block on board
+            placeBlockOnBoard(pattern, position);
+            blockblastBlocks++;
+            blockblastScore += 10;
+
+            addBlockBlastLog(`📦 ${pattern.name} placed at position ${position}`, 'block');
+            updateBlockBlastDisplay();
+        }
+
+        function findValidPositions(pattern) {
+            const positions = [];
+            const patternHeight = pattern.height;
+            const patternWidth = pattern.width;
+
+            // Try each position on 6x6 grid
+            for (let row = 0; row <= 6 - patternHeight; row++) {
+                for (let col = 0; col <= 6 - patternWidth; col++) {
+                    const startIdx = row * 6 + col;
+                    if (canPlaceBlock(pattern, startIdx)) {
+                        positions.push(startIdx);
+                    }
+                }
+            }
+
+            return positions;
+        }
+
+        function canPlaceBlock(pattern, startIdx) {
+            const row = Math.floor(startIdx / 6);
+            const col = startIdx % 6;
+
+            for (let r = 0; r < pattern.height; r++) {
+                for (let c = 0; c < pattern.width; c++) {
+                    if (pattern.shape[r][c]) {
+                        const checkRow = row + r;
+                        const checkCol = col + c;
+                        const cellIdx = checkRow * 6 + checkCol;
+
+                        if (checkRow >= 6 || checkCol >= 6 || blockblastBoard[cellIdx] > 0) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        function placeBlockOnBoard(pattern, startIdx) {
+            const row = Math.floor(startIdx / 6);
+            const col = startIdx % 6;
+
+            for (let r = 0; r < pattern.height; r++) {
+                for (let c = 0; c < pattern.width; c++) {
+                    if (pattern.shape[r][c]) {
+                        const cellIdx = (row + r) * 6 + (col + c);
+                        blockblastBoard[cellIdx] = pattern.color;
+                    }
+                }
+            }
+        }
+
+        function checkBlockBlastLines() {
+            let linesCleared = 0;
+
+            // Check horizontal lines
+            for (let row = 0; row < 6; row++) {
+                const start = row * 6;
+                const line = blockblastBoard.slice(start, start + 6);
+                if (line.every(cell => cell > 0)) {
+                    blockblastBoard.splice(start, 6, ...Array(6).fill(0));
+                    linesCleared++;
+                    addBlockBlastLog('✨ Horizontal line cleared! +100 points', 'cleared');
+                }
+            }
+
+            // Check vertical lines
+            for (let col = 0; col < 6; col++) {
+                let fullColumn = true;
+                for (let row = 0; row < 6; row++) {
+                    if (blockblastBoard[row * 6 + col] === 0) {
+                        fullColumn = false;
+                        break;
+                    }
+                }
+                if (fullColumn) {
+                    for (let row = 0; row < 6; row++) {
+                        blockblastBoard[row * 6 + col] = 0;
+                    }
+                    linesCleared++;
+                    addBlockBlastLog('✨ Vertical line cleared! +100 points', 'cleared');
+                }
+            }
+
+            if (linesCleared > 0) {
+                blockblastScore += linesCleared * 100;
+                blockblastLines += linesCleared;
+                updateBlockBlastDisplay();
+            }
+        }
+
+        function clearBlockBlastLog() {
+            document.getElementById('blockblastLog').innerHTML = '';
+        }
+
+        function addBlockBlastLog(message, type = 'default') {
+            const log = document.getElementById('blockblastLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = message;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+    </script>
+</body>
+</html>

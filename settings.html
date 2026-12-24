@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-compact="false">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PiVault — Settings</title>
+    <style>
+        /* Shared Design Tokens (matched with files.html & index_2.html) */
+        :root {
+            --bg-base: #090b0f;
+            --bg-glow: rgba(59, 130, 246, 0.09);
+            --bg-topbar: rgba(9, 11, 15, 0.84);
+            --bg-surface: #11151b;
+            --bg-elevated: #171c24;
+            --bg-input: #0d1016;
+            --bg-hover: #1e2530;
+            --bg-code: #07090d;
+
+            --border-subtle: rgba(148, 163, 184, 0.12);
+            --border-strong: rgba(148, 163, 184, 0.24);
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-soft: rgba(59, 130, 246, 0.14);
+            --accent-soft-text: #dbeafe;
+
+            --success: #22c55e;
+            --success-soft: rgba(34, 197, 94, 0.14);
+            --success-soft-text: #dcfce7;
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.14);
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --danger-soft: rgba(239, 68, 68, 0.14);
+            --danger-soft-text: #fee2e2;
+
+            --switch-off: #2b3544;
+            --backdrop: rgba(0, 0, 0, 0.65);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-pill: 999px;
+
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+            --body-font-size: 15px;
+            --card-pad: 18px;
+            --section-gap: 20px;
+            --panel-gap: 16px;
+            --row-pad-y: 12px;
+
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+            --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+            --transition: 160ms cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        :root[data-theme="light"] {
+            --bg-base: #f4f6fa;
+            --bg-glow: rgba(59, 130, 246, 0.10);
+            --bg-topbar: rgba(255, 255, 255, 0.86);
+            --bg-surface: #ffffff;
+            --bg-elevated: #f8fafc;
+            --bg-input: #f1f5f9;
+            --bg-hover: #e2e8f0;
+            --bg-code: #0f172a;
+
+            --border-subtle: rgba(15, 23, 42, 0.10);
+            --border-strong: rgba(15, 23, 42, 0.20);
+
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+
+            --accent-soft: rgba(59, 130, 246, 0.11);
+            --accent-soft-text: #1d4ed8;
+            --success-soft-text: #15803d;
+            --danger-soft-text: #b91c1c;
+
+            --switch-off: #cbd5e1;
+            --backdrop: rgba(15, 23, 42, 0.45);
+
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.07);
+            --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+        }
+
+        :root[data-compact="true"] {
+            --card-pad: 13px;
+            --section-gap: 12px;
+            --panel-gap: 10px;
+            --row-pad-y: 8px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(ellipse 80% 45% at 50% -10%, var(--bg-glow), transparent 70%);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: var(--body-font-size);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 180ms ease, color 180ms ease;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        svg.icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        svg.icon-sm { width: 14px; height: 14px; }
+        svg.icon-lg { width: 20px; height: 20px; }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+            background: rgba(148, 163, 184, 0.16);
+            border: 1px solid var(--border-subtle);
+            padding: 1px 5px;
+            border-radius: 5px;
+        }
+
+        /* Top Navigation Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--bg-topbar);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .topbar-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .brand-text {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .brand-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-badge {
+            font-size: 0.68rem;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--success);
+            background: var(--success-soft);
+            padding: 2px 7px;
+            border-radius: var(--radius-pill);
+        }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 4px;
+            border-radius: 11px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nav-tabs::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: color var(--transition), background var(--transition);
+        }
+
+        .nav-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .nav-btn.active {
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+            box-shadow: inset 0 0 0 1px var(--border-strong);
+        }
+
+        /* App Shell */
+        .app-shell {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 24px 24px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: var(--section-gap);
+        }
+
+        /* Page Header & Live Stats */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .page-heading h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pi-chip {
+            font-size: 0.68rem;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 2px 8px;
+            border-radius: var(--radius-pill);
+        }
+
+        .page-heading p {
+            margin: 4px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 8px 14px;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+        }
+
+        .stat-value.on { color: var(--success); }
+        .stat-value.accent { color: var(--accent); }
+        .stat-value.off { color: var(--text-muted); }
+
+        /* Two-Column Workspace */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: var(--section-gap);
+            align-items: start;
+        }
+
+        .settings-column {
+            display: flex;
+            flex-direction: column;
+            gap: var(--panel-gap);
+            min-width: 0;
+        }
+
+        .rail-column {
+            display: flex;
+            flex-direction: column;
+            gap: var(--panel-gap);
+            position: sticky;
+            top: 76px;
+            min-width: 0;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: var(--card-pad);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .card-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius-sm);
+            display: grid;
+            place-items: center;
+            background: var(--accent-soft);
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .card-icon.success {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 0.96rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .card-desc {
+            margin: 0 0 14px;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.48;
+        }
+
+        /* Segmented Settings Tabs */
+        .settings-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 5px;
+            border-radius: var(--radius-md);
+            overflow-x: auto;
+            scrollbar-width: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .settings-tabs::-webkit-scrollbar { display: none; }
+
+        .settings-tab-button {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all var(--transition);
+        }
+
+        .settings-tab-button:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .settings-tab-button.active {
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .settings-panel {
+            display: none;
+            flex-direction: column;
+            gap: var(--panel-gap);
+        }
+
+        .settings-panel.active {
+            display: flex;
+        }
+
+        /* Operating Mode Cards */
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mode-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            cursor: pointer;
+            transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+        }
+
+        .mode-card:hover {
+            border-color: var(--border-strong);
+        }
+
+        .mode-card.active {
+            border-color: rgba(59, 130, 246, 0.6);
+            background: var(--accent-soft);
+            box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.25);
+        }
+
+        .mode-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mode-card-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .mode-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius-sm);
+            display: grid;
+            place-items: center;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            flex-shrink: 0;
+            transition: color var(--transition), background var(--transition), border-color var(--transition);
+        }
+
+        .mode-card.active .mode-icon {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .mode-card-title strong {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .mode-card p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .mode-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        /* Setting Rows */
+        .setting-rows {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .setting-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+            gap: 16px;
+            align-items: center;
+            padding: var(--row-pad-y) 0;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .setting-row.align-top {
+            align-items: start;
+        }
+
+        .setting-row:first-child {
+            border-top: none;
+            padding-top: 4px;
+        }
+
+        .setting-row:last-child {
+            padding-bottom: 2px;
+        }
+
+        .setting-label {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .setting-label strong {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .setting-help {
+            font-size: 0.79rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .setting-control {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .setting-control.inline-end {
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Accessible CSS Pill Switch */
+        .switch-input {
+            -webkit-appearance: none;
+            appearance: none;
+            position: relative;
+            width: 42px;
+            height: 24px;
+            margin: 0;
+            border-radius: var(--radius-pill);
+            background: var(--switch-off);
+            border: 1px solid var(--border-strong);
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .switch-input::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            top: 2px;
+            left: 2px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            transition: transform var(--transition);
+        }
+
+        .switch-input:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .switch-input:checked::before {
+            transform: translateX(18px);
+        }
+
+        .switch-label-text {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Inputs, Selects, Range */
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            min-width: 0;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.88rem;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+
+        input[type="text"].mono-input {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:hover, select:hover, textarea:hover {
+            border-color: var(--border-strong);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 96px;
+            line-height: 1.5;
+        }
+
+        .textarea-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .preset-chip {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .preset-chip:hover {
+            color: var(--text-primary);
+            border-color: rgba(59, 130, 246, 0.5);
+            background: var(--accent-soft);
+        }
+
+        .char-count {
+            font-size: 0.72rem;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        .range-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .range-wrapper input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+            height: 6px;
+        }
+
+        .range-badge {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            min-width: 54px;
+            text-align: center;
+        }
+
+        /* Buttons & Pills */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border-color: var(--border-subtle);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--border-strong);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--danger-hover);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.68rem;
+            font-family: var(--font-mono);
+            padding: 2px 7px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .pill.on {
+            color: var(--success);
+            background: var(--success-soft);
+            border-color: rgba(34, 197, 94, 0.25);
+        }
+
+        .pill.accent {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-color: rgba(59, 130, 246, 0.28);
+        }
+
+        .pill.warn {
+            color: var(--warning);
+            background: var(--warning-soft);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        /* Rail: Live Preview Card */
+        .preview-shell {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .preview-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .preview-id {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .preview-id strong {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.25;
+        }
+
+        .preview-id span {
+            display: block;
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preview-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .preview-bubble {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            border-bottom-left-radius: 3px;
+            padding: 9px 11px;
+            font-size: 0.92em;
+            line-height: 1.45;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .preview-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        /* Rail: Save State Banner */
+        .sync-banner {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 11px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-input);
+            font-size: 0.79rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .sync-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            flex-shrink: 0;
+        }
+
+        .sync-banner.dirty {
+            border-color: rgba(245, 158, 11, 0.35);
+            background: var(--warning-soft);
+            color: var(--text-primary);
+        }
+        .sync-banner.dirty .sync-dot { background: var(--warning); }
+
+        .sync-banner.offline {
+            border-color: rgba(239, 68, 68, 0.35);
+            background: var(--danger-soft);
+            color: var(--danger-soft-text);
+        }
+        .sync-banner.offline .sync-dot { background: var(--danger); }
+
+        .rail-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rail-actions-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .helper-note {
+            margin: 10px 0 0;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        /* Confirm Dialog */
+        dialog.modal {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            width: min(420px, calc(100vw - 32px));
+            box-shadow: var(--shadow-lg);
+        }
+
+        dialog.modal::backdrop {
+            background: var(--backdrop);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal h3 {
+            margin: 0 0 8px;
+            font-size: 1.05rem;
+        }
+
+        .modal p {
+            margin: 0 0 18px;
+            color: var(--text-secondary);
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* Toast Container */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: min(360px, calc(100vw - 32px));
+        }
+
+        .toast {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 11px 14px;
+            font-size: 0.84rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 180ms ease-out;
+        }
+
+        .toast.success { border-left: 3px solid var(--success); }
+        .toast.error { border-left: 3px solid var(--danger); }
+        .toast.info { border-left: 3px solid var(--accent); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+            .rail-column {
+                position: static;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .topbar-inner {
+                flex-wrap: wrap;
+                padding: 10px 16px;
+            }
+            .nav-tabs { width: 100%; justify-content: space-between; }
+            .nav-btn { flex: 1; justify-content: center; padding: 7px 9px; font-size: 0.8rem; }
+            .app-shell { padding: 16px 16px 40px; }
+            .setting-row { grid-template-columns: 1fr; gap: 10px; }
+            .setting-control.inline-end { justify-content: flex-start; }
+            .settings-tab-button { font-size: 0.8rem; padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/" class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
+                        <path d="M3 7l9 5 9-5"/>
+                        <path d="M12 22V12"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">PiVault</span>
+                    <span class="brand-badge">Local</span>
+                </div>
+            </a>
+
+            <nav class="nav-tabs" aria-label="Primary navigation">
+                <a href="/" class="nav-btn">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24">
+                        <rect x="4" y="6" width="16" height="12" rx="3"/>
+                        <path d="M9 11h.01M15 11h.01M9.5 15h5M12 6V3"/>
+                    </svg>
+                    Local AI
+                </a>
+                <a href="/files-ui" class="nav-btn">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24">
+                        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                    </svg>
+                    File System
+                </a>
+                <a href="/games.html" class="nav-btn">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24">
+                        <rect x="2" y="7" width="20" height="10" rx="5"/>
+                        <path d="M7 12h4M9 10v4M15.5 11h.01M17.5 13h.01"/>
+                    </svg>
+                    Games
+                </a>
+                <a href="/settings.html" class="nav-btn active" aria-current="page">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    Settings
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="app-shell">
+        <div class="page-header">
+            <div class="page-heading">
+                <h1>
+                    Settings
+                    <span class="pi-chip">Pi 5</span>
+                </h1>
+                <p>Configure AI modes, personality, memory recall, and interface preferences.</p>
+            </div>
+            <div class="stats-bar" aria-live="polite">
+                <div class="stat-pill">
+                    <span class="stat-label">Mode</span>
+                    <span class="stat-value accent" id="statMode">Normal</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Model</span>
+                    <span class="stat-value" id="statModel">llama3.2:1b</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Memory</span>
+                    <span class="stat-value on" id="statMemory">On</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Theme</span>
+                    <span class="stat-value" id="statTheme">Dark</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- Primary Settings Column -->
+            <section class="settings-column" aria-label="Configuration sections">
+                <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+                    <button type="button" role="tab" aria-selected="true" aria-controls="modes" class="settings-tab-button active" data-tab="modes">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24">
+                            <rect x="4" y="6" width="16" height="12" rx="3"/>
+                            <path d="M9 11h.01M15 11h.01M9.5 15h5M12 6V3"/>
+                        </svg>
+                        AI Modes &amp; Behavior
+                    </button>
+                    <button type="button" role="tab" aria-selected="false" aria-controls="ai" class="settings-tab-button" data-tab="ai">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24">
+                            <path d="M12 2a4 4 0 0 0-4 4v1a3 3 0 0 0-2 5.23V14a4 4 0 0 0 4 4h1v4h2v-4h1a4 4 0 0 0 4-4v-1.77A3 3 0 0 0 16 7V6a4 4 0 0 0-4-4z"/>
+                        </svg>
+                        Personality &amp; Memory
+                    </button>
+                    <button type="button" role="tab" aria-selected="false" aria-controls="basic" class="settings-tab-button" data-tab="basic">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        </svg>
+                        Appearance &amp; UI
+                    </button>
+                </div>
+
+                <!-- TAB 1: AI OPERATING MODES -->
+                <div id="modes" role="tabpanel" class="settings-panel active">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title-group">
+                                <div class="card-icon" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24">
+                                        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
+                                        <path d="M3 7l9 5 9-5"/>
+                                    </svg>
+                                </div>
+                                <h2 class="card-title">AI Focus &amp; Operating Modes</h2>
+                            </div>
+                            <span class="pill accent" id="activeModeCardPill">Normal</span>
+                        </div>
+                        <p class="card-desc">Choose how your Pi 5 assistant responds. When all special modes are off, it stays in <strong>Normal Conversational Mode</strong> without pulling in file paths or Linux commands unprompted.</p>
+
+                        <div class="modes-grid">
+                            <label class="mode-card" id="cardThinkFiles" for="thinkAboutFiles">
+                                <div class="mode-card-header">
+                                    <div class="mode-card-title">
+                                        <div class="mode-icon" aria-hidden="true">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24">
+                                                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                                            </svg>
+                                        </div>
+                                        <strong>File Systems</strong>
+                                    </div>
+                                    <input type="checkbox" class="switch-input" id="thinkAboutFiles">
+                                </div>
+                                <p>Grants visibility into PiVault folders and files so the assistant can reference filenames and show preview cards.</p>
+                            </label>
+
+                            <label class="mode-card" id="cardRoleplay" for="roleplayMode">
+                                <div class="mode-card-header">
+                                    <div class="mode-card-title">
+                                        <div class="mode-icon" aria-hidden="true">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24">
+                                                <path d="M2 12a10 10 0 1 0 20 0A10 10 0 0 0 2 12z"/>
+                                                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                                                <path d="M9 9h.01M15 9h.01"/>
+                                            </svg>
+                                        </div>
+                                        <strong>Roleplay Mode</strong>
+                                    </div>
+                                    <input type="checkbox" class="switch-input" id="roleplayMode">
+                                </div>
+                                <p>Immersive character and storytelling mode using your custom persona while skipping technical and vault talk.</p>
+                            </label>
+
+                            <label class="mode-card" id="cardCoding" for="codingMode">
+                                <div class="mode-card-header">
+                                    <div class="mode-card-title">
+                                        <div class="mode-icon" aria-hidden="true">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24">
+                                                <path d="M16 18l6-6-6-6"/>
+                                                <path d="M8 6l-6 6 6 6"/>
+                                            </svg>
+                                        </div>
+                                        <strong>Coding Mode</strong>
+                                    </div>
+                                    <input type="checkbox" class="switch-input" id="codingMode">
+                                </div>
+                                <p>Software-engineering focus geared toward clean code blocks, debugging scripts, and direct technical answers.</p>
+                            </label>
+                        </div>
+
+                        <div class="mode-note">
+                            <svg class="icon icon-sm" style="color: var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 16v-4M12 8h.01"/>
+                            </svg>
+                            <span>Roleplay and Coding are mutually exclusive so their system prompts don't conflict. File Systems can be combined with either.</span>
+                        </div>
+
+                        <div class="setting-rows">
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>Ollama Model Name</strong>
+                                    <span class="setting-help">Local model running on your Raspberry Pi 5 (default: <code>llama3.2:1b</code>).</span>
+                                </div>
+                                <div class="setting-control">
+                                    <input type="text" class="mono-input" id="modelName" placeholder="llama3.2:1b" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PERSONALITY & MEMORY -->
+                <div id="ai" role="tabpanel" class="settings-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title-group">
+                                <div class="card-icon" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="8" r="4"/>
+                                        <path d="M4 20a8 8 0 0 1 16 0"/>
+                                    </svg>
+                                </div>
+                                <h2 class="card-title">AI Personalization</h2>
+                            </div>
+                            <span class="pill on" id="profileStatusPill">Profile on</span>
+                        </div>
+                        <p class="card-desc">Customize your assistant's name, tone, and custom system prompt.</p>
+
+                        <div class="setting-rows">
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>Use Personal AI Profile</strong>
+                                    <span class="setting-help">Apply your custom assistant name and persona during chats.</span>
+                                </div>
+                                <div class="setting-control inline-end">
+                                    <label class="switch-label-text" for="useAiProfile">Use profile</label>
+                                    <input type="checkbox" class="switch-input" id="useAiProfile">
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>Personal AI Name</strong>
+                                    <span class="setting-help">Custom assistant name or character name for Roleplay Mode.</span>
+                                </div>
+                                <div class="setting-control">
+                                    <input type="text" id="aiName" placeholder="e.g. VaultBot, Athena" autocomplete="off">
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>Personality Tone</strong>
+                                    <span class="setting-help">Overall conversational style of your local assistant.</span>
+                                </div>
+                                <div class="setting-control">
+                                    <select id="personalityTone">
+                                        <option value="balanced">Balanced</option>
+                                        <option value="friendly">Friendly &amp; Casual</option>
+                                        <option value="professional">Professional &amp; Direct</option>
+                                        <option value="creative">Creative &amp; Expressive</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-row align-top">
+                                <div class="setting-label">
+                                    <strong>Custom Personality / Roleplay Prompt</strong>
+                                    <span class="setting-help">Instructions defining how the AI acts, speaks, or roleplays.</span>
+                                </div>
+                                <div class="setting-control">
+                                    <textarea id="customPersonality" placeholder="e.g. You are a witty, grounded AI friend. Keep answers natural and conversational."></textarea>
+                                    <div class="textarea-meta">
+                                        <div class="preset-chips" aria-label="Quick prompt presets">
+                                            <button type="button" class="preset-chip" data-preset="default">Concise</button>
+                                            <button type="button" class="preset-chip" data-preset="engineer">Engineer</button>
+                                            <button type="button" class="preset-chip" data-preset="friendly">Casual</button>
+                                        </div>
+                                        <span class="char-count" id="charCount">0 chars</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title-group">
+                                <div class="card-icon success" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24">
+                                        <path d="M12 2a4 4 0 0 0-4 4v1a3 3 0 0 0-2 5.23V14a4 4 0 0 0 4 4h1v4h2v-4h1a4 4 0 0 0 4-4v-1.77A3 3 0 0 0 16 7V6a4 4 0 0 0-4-4z"/>
+                                    </svg>
+                                </div>
+                                <h2 class="card-title">AI Memory</h2>
+                            </div>
+                        </div>
+                        <p class="card-desc">Control whether saved Memories are pulled into chat context and how history persists.</p>
+
+                        <div class="setting-rows">
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>Enable AI Memory Recall</strong>
+                                    <span class="setting-help">Allow the assistant to reference relevant saved Memories automatically.</span>
+                                </div>
+                                <div class="setting-control inline-end">
+                                    <label class="switch-label-text" for="enableMemory">Enabled</label>
+                                    <input type="checkbox" class="switch-input" id="enableMemory">
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>Memory Persistence</strong>
+                                    <span class="setting-help">Choose how chat history and preferences are retained.</span>
+                                </div>
+                                <div class="setting-control">
+                                    <select id="memoryPersistence">
+                                        <option value="local">Local persistence (Pi + Browser)</option>
+                                        <option value="session">Session only</option>
+                                        <option value="none">No memory</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>Remember User Preferences</strong>
+                                    <span class="setting-help">Keep UI and mode preferences synced across restarts.</span>
+                                </div>
+                                <div class="setting-control inline-end">
+                                    <label class="switch-label-text" for="rememberPreferences">Remember</label>
+                                    <input type="checkbox" class="switch-input" id="rememberPreferences">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: APPEARANCE & UI -->
+                <div id="basic" role="tabpanel" class="settings-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title-group">
+                                <div class="card-icon" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24">
+                                        <rect x="2" y="3" width="20" height="14" rx="2"/>
+                                        <path d="M8 21h8M12 17v4"/>
+                                    </svg>
+                                </div>
+                                <h2 class="card-title">Appearance &amp; UI</h2>
+                            </div>
+                        </div>
+                        <p class="card-desc">Adjust theme, typography, spacing, and media previews. Changes preview live immediately.</p>
+
+                        <div class="setting-rows">
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>App Theme</strong>
+                                    <span class="setting-help">Choose the color scheme for PiVault.</span>
+                                </div>
+                                <div class="setting-control">
+                                    <select id="uiTheme">
+                                        <option value="dark">Dark</option>
+                                        <option value="light">Light</option>
+                                        <option value="system">System default</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>Chat Font Size</strong>
+                                    <span class="setting-help">Text size used across the interface (12px – 20px).</span>
+                                </div>
+                                <div class="setting-control">
+                                    <div class="range-wrapper">
+                                        <input type="range" id="fontSize" min="12" max="20" step="1">
+                                        <span class="range-badge" id="fontSizeLabel">15px</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>Compact Layout</strong>
+                                    <span class="setting-help">Tighten card padding and spacing to fit more on screen.</span>
+                                </div>
+                                <div class="setting-control inline-end">
+                                    <label class="switch-label-text" for="compactLayout">Compact mode</label>
+                                    <input type="checkbox" class="switch-input" id="compactLayout">
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-label">
+                                    <strong>File Preview Cards</strong>
+                                    <span class="setting-help">Show media preview cards below AI messages when files match.</span>
+                                </div>
+                                <div class="setting-control inline-end">
+                                    <label class="switch-label-text" for="showPreviews">Show previews</label>
+                                    <input type="checkbox" class="switch-input" id="showPreviews">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Secondary Sticky Rail: Live Preview & Save Controls -->
+            <aside class="rail-column" aria-label="Preview and save controls">
+                <!-- Live Assistant Preview -->
+                <section class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon" aria-hidden="true">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </div>
+                            <h2 class="card-title">Live Preview</h2>
+                        </div>
+                        <span class="pill accent" id="previewModePill">Normal</span>
+                    </div>
+
+                    <div class="preview-shell">
+                        <div class="preview-header">
+                            <div class="preview-avatar" id="previewAvatar" aria-hidden="true">V</div>
+                            <div class="preview-id">
+                                <strong id="previewName">VaultBot</strong>
+                                <span id="previewModel">llama3.2:1b</span>
+                            </div>
+                        </div>
+                        <div class="preview-body">
+                            <div class="preview-bubble" id="previewBubble">Be concise, helpful, and natural when answering.</div>
+                            <div class="preview-meta-row">
+                                <span class="pill" id="previewToneLabel">balanced</span>
+                                <span class="pill" id="previewPreviewsPill">previews on</span>
+                                <span class="pill" id="previewStoragePill">local</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Save / Sync Actions -->
+                <section class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon success" aria-hidden="true">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                    <path d="M17 21v-8H7v8M7 3v5h8"/>
+                                </svg>
+                            </div>
+                            <h2 class="card-title">Save Configuration</h2>
+                        </div>
+                    </div>
+
+                    <div class="sync-banner" id="syncBanner" role="status" aria-live="polite">
+                        <span class="sync-dot" aria-hidden="true"></span>
+                        <span id="syncText">Loading settings...</span>
+                    </div>
+
+                    <div class="rail-actions">
+                        <button type="button" class="btn btn-primary btn-block" id="saveBtn">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24">
+                                <path d="M20 6L9 17l-5-5"/>
+                            </svg>
+                            Save Settings to Pi
+                        </button>
+                        <div class="rail-actions-split">
+                            <button type="button" class="btn btn-secondary" id="discardBtn" disabled>Discard</button>
+                            <button type="button" class="btn btn-ghost" id="resetBtn">Reset defaults</button>
+                        </div>
+                    </div>
+
+                    <p class="helper-note">
+                        Synced to your Pi backend (<code>.ai_state.json</code>) and cached in this browser (<code>pv_settings_cache</code>). Press <code>Ctrl+S</code> / <code>⌘S</code> to save.
+                    </p>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Reset Confirmation Dialog -->
+    <dialog class="modal" id="resetDialog" aria-labelledby="resetTitle">
+        <h3 id="resetTitle">Reset settings to defaults?</h3>
+        <p>All AI operating modes, persona settings, memory toggles, and UI preferences will revert to their default values and save immediately.</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="resetCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-danger" id="resetConfirmBtn">Reset defaults</button>
+        </div>
+    </dialog>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+        const SETTINGS_CACHE_KEY = 'pv_settings_cache';
+
+        const defaultSettings = {
+            think_about_files: false,
+            roleplay_mode: false,
+            coding_mode: false,
+            model: 'llama3.2:1b',
+            enable_memory: true,
+            memory_persistence: 'local',
+            personality_tone: 'balanced',
+            custom_personality: 'Be concise, helpful, and natural when answering.',
+            use_ai_profile: true,
+            ai_name: 'VaultBot',
+            remember_preferences: true,
+            ui_theme: 'dark',
+            font_size: 15,
+            compact_layout: false,
+            show_previews: true,
+        };
+
+        const PROMPT_PRESETS = {
+            default: 'Be concise, helpful, and natural when answering.',
+            engineer: 'Act as a practical senior engineer. Give direct technical answers, clean code blocks, and minimal fluff.',
+            friendly: 'You are a witty, grounded AI friend. Keep answers natural, warm, and conversational.'
+        };
+
+        const MODE_LABELS = {
+            normal: 'Normal',
+            filesystem: 'File Systems',
+            roleplay: 'Roleplay',
+            coding: 'Coding'
+        };
+
+        let savedSnapshot = null;
+        let savedPayloadObj = { ...defaultSettings };
+        let isOfflineMode = false;
+
+        const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+        // Helpers
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 200ms ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 3000);
+        }
+
+        function setSyncBanner(text, state = 'synced') {
+            const banner = document.getElementById('syncBanner');
+            const label = document.getElementById('syncText');
+            banner.className = 'sync-banner' + (state === 'dirty' ? ' dirty' : state === 'offline' ? ' offline' : '');
+            label.textContent = text;
+        }
+
+        // Tabs
+        function switchSettingsTab(tabId) {
+            document.querySelectorAll('.settings-tab-button').forEach(btn => {
+                const isActive = btn.dataset.tab === tabId;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', String(isActive));
+            });
+            document.querySelectorAll('.settings-panel').forEach(panel => {
+                panel.classList.toggle('active', panel.id === tabId);
+            });
+        }
+
+        // Theme, Font, Compact
+        function applyTheme(theme) {
+            const resolved = theme === 'system'
+                ? (systemDarkMedia.matches ? 'dark' : 'light')
+                : (theme === 'light' ? 'light' : 'dark');
+            document.documentElement.dataset.theme = resolved;
+        }
+
+        function updateFontSize(size) {
+            const clamped = Math.min(20, Math.max(12, Number(size) || 15));
+            document.documentElement.style.setProperty('--body-font-size', `${clamped}px`);
+            document.getElementById('fontSizeLabel').textContent = `${clamped}px`;
+        }
+
+        function applyCompactMode(enabled) {
+            document.documentElement.dataset.compact = enabled ? 'true' : 'false';
+        }
+
+        // Mode Cards
+        function syncModeCards(changedMode = '') {
+            const thinkEl = document.getElementById('thinkAboutFiles');
+            const rpEl = document.getElementById('roleplayMode');
+            const codeEl = document.getElementById('codingMode');
+
+            if (changedMode === 'roleplay' && rpEl.checked) {
+                codeEl.checked = false;
+            } else if (changedMode === 'coding' && codeEl.checked) {
+                rpEl.checked = false;
+            }
+
+            document.getElementById('cardThinkFiles').classList.toggle('active', thinkEl.checked);
+            document.getElementById('cardRoleplay').classList.toggle('active', rpEl.checked);
+            document.getElementById('cardCoding').classList.toggle('active', codeEl.checked);
+        }
+
+        function gatherFormPayload() {
+            const thinkFiles = document.getElementById('thinkAboutFiles').checked;
+            const roleplay = document.getElementById('roleplayMode').checked;
+            const coding = document.getElementById('codingMode').checked;
+
+            let aiMode = 'normal';
+            if (roleplay) aiMode = 'roleplay';
+            else if (coding) aiMode = 'coding';
+            else if (thinkFiles) aiMode = 'filesystem';
+
+            return {
+                ai_mode: aiMode,
+                think_about_files: thinkFiles,
+                allow_vault_access: thinkFiles,
+                roleplay_mode: roleplay,
+                coding_mode: coding,
+                model: document.getElementById('modelName').value.trim() || defaultSettings.model,
+                enable_memory: document.getElementById('enableMemory').checked,
+                memory_persistence: document.getElementById('memoryPersistence').value,
+                personality_tone: document.getElementById('personalityTone').value,
+                custom_personality: document.getElementById('customPersonality').value.trim(),
+                use_ai_profile: document.getElementById('useAiProfile').checked,
+                ai_name: document.getElementById('aiName').value.trim() || defaultSettings.ai_name,
+                remember_preferences: document.getElementById('rememberPreferences').checked,
+                ui_theme: document.getElementById('uiTheme').value,
+                font_size: Number(document.getElementById('fontSize').value) || defaultSettings.font_size,
+                compact_layout: document.getElementById('compactLayout').checked,
+                show_previews: document.getElementById('showPreviews').checked,
+            };
+        }
+
+        function populateForm(s = {}) {
+            const merged = { ...defaultSettings, ...s };
+            const thinkFiles = Boolean(s.think_about_files ?? s.allow_vault_access ?? defaultSettings.think_about_files);
+
+            document.getElementById('thinkAboutFiles').checked = thinkFiles;
+            document.getElementById('roleplayMode').checked = Boolean(merged.roleplay_mode);
+            document.getElementById('codingMode').checked = Boolean(merged.coding_mode);
+            document.getElementById('modelName').value = merged.model || defaultSettings.model;
+
+            document.getElementById('enableMemory').checked = Boolean(s.enable_memory ?? true);
+            document.getElementById('memoryPersistence').value = merged.memory_persistence || 'local';
+            document.getElementById('personalityTone').value = merged.personality_tone || 'balanced';
+            document.getElementById('customPersonality').value = s.custom_personality ?? defaultSettings.custom_personality;
+            document.getElementById('useAiProfile').checked = Boolean(s.use_ai_profile ?? true);
+            document.getElementById('aiName').value = merged.ai_name || defaultSettings.ai_name;
+            document.getElementById('rememberPreferences').checked = Boolean(s.remember_preferences ?? true);
+
+            const theme = merged.ui_theme || 'dark';
+            const fontSize = Number(merged.font_size || 15);
+            const compact = Boolean(merged.compact_layout);
+
+            document.getElementById('uiTheme').value = theme;
+            document.getElementById('fontSize').value = fontSize;
+            document.getElementById('compactLayout').checked = compact;
+            document.getElementById('showPreviews').checked = Boolean(s.show_previews ?? true);
+
+            syncModeCards();
+            applyTheme(theme);
+            applyCompactMode(compact);
+            updateFontSize(fontSize);
+            updateLivePreview();
+        }
+
+        function updateLivePreview() {
+            const p = gatherFormPayload();
+            const modeText = MODE_LABELS[p.ai_mode] || 'Normal';
+            const modeWithFiles = (p.think_about_files && (p.roleplay_mode || p.coding_mode))
+                ? `${modeText} + Files`
+                : modeText;
+
+            document.getElementById('statMode').textContent = modeWithFiles;
+            document.getElementById('activeModeCardPill').textContent = modeWithFiles;
+            document.getElementById('previewModePill').textContent = modeWithFiles;
+
+            document.getElementById('statModel').textContent = p.model;
+            const memStat = document.getElementById('statMemory');
+            memStat.textContent = p.enable_memory ? 'On' : 'Off';
+            memStat.className = `stat-value ${p.enable_memory ? 'on' : 'off'}`;
+
+            const themeLabel = p.ui_theme.charAt(0).toUpperCase() + p.ui_theme.slice(1);
+            document.getElementById('statTheme').textContent = themeLabel;
+
+            const profilePill = document.getElementById('profileStatusPill');
+            profilePill.textContent = p.use_ai_profile ? 'Profile on' : 'Profile off';
+            profilePill.className = `pill ${p.use_ai_profile ? 'on' : ''}`;
+
+            const displayName = p.use_ai_profile ? p.ai_name : 'PiVault Agent';
+            document.getElementById('previewName').textContent = displayName;
+            document.getElementById('previewAvatar').textContent = (displayName.charAt(0) || 'P').toUpperCase();
+            document.getElementById('previewModel').textContent = p.model;
+            document.getElementById('previewBubble').textContent = p.use_ai_profile && p.custom_personality
+                ? p.custom_personality
+                : 'Ready to help with local questions, files, and projects.';
+
+            document.getElementById('previewToneLabel').textContent = p.personality_tone;
+            document.getElementById('previewPreviewsPill').textContent = p.show_previews ? 'previews on' : 'previews off';
+            document.getElementById('previewStoragePill').textContent = p.memory_persistence;
+
+            const len = document.getElementById('customPersonality').value.length;
+            document.getElementById('charCount').textContent = `${len} ${len === 1 ? 'char' : 'chars'}`;
+
+            updateDirtyState();
+        }
+
+        function updateDirtyState() {
+            if (!savedSnapshot) return;
+            const current = JSON.stringify(gatherFormPayload());
+            const isDirty = current !== savedSnapshot;
+            document.getElementById('discardBtn').disabled = !isDirty;
+
+            if (isDirty) {
+                setSyncBanner('Unsaved changes — click Save or press Ctrl+S.', 'dirty');
+            } else if (isOfflineMode) {
+                setSyncBanner('Loaded from browser cache (backend offline).', 'offline');
+            } else {
+                setSyncBanner('Synced with Raspberry Pi backend.', 'synced');
+            }
+        }
+
+        function readCachedSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_CACHE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        async function loadSettings() {
+            try {
+                const res = await fetch('/settings/config');
+                if (!res.ok) throw new Error('Backend config unreachable');
+                const backendSettings = await res.json();
+                isOfflineMode = false;
+                localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(backendSettings));
+                populateForm(backendSettings);
+            } catch (err) {
+                console.warn('Falling back to browser cache:', err);
+                isOfflineMode = true;
+                const cached = readCachedSettings();
+                populateForm(cached || defaultSettings);
+            }
+            savedPayloadObj = gatherFormPayload();
+            savedSnapshot = JSON.stringify(savedPayloadObj);
+            updateDirtyState();
+        }
+
+        async function saveSettings() {
+            const payload = gatherFormPayload();
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+
+            localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(payload));
+
+            try {
+                const res = await fetch('/settings/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Failed to save to Pi backend');
+                isOfflineMode = false;
+                savedPayloadObj = payload;
+                savedSnapshot = JSON.stringify(payload);
+                updateDirtyState();
+                showToast('Settings saved to PiVault.', 'success');
+            } catch (err) {
+                console.error(err);
+                isOfflineMode = true;
+                savedPayloadObj = payload;
+                savedSnapshot = JSON.stringify(payload);
+                updateDirtyState();
+                showToast('Saved locally — backend unreachable.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function discardChanges() {
+            populateForm(savedPayloadObj);
+            showToast('Reverted unsaved changes.', 'info');
+        }
+
+        // Event Wiring
+        function initEvents() {
+            // Tabs
+            document.querySelectorAll('.settings-tab-button').forEach(btn => {
+                btn.addEventListener('click', () => switchSettingsTab(btn.dataset.tab));
+            });
+
+            // Mode switches
+            document.getElementById('thinkAboutFiles').addEventListener('change', () => {
+                syncModeCards();
+                updateLivePreview();
+            });
+            document.getElementById('roleplayMode').addEventListener('change', () => {
+                syncModeCards('roleplay');
+                updateLivePreview();
+            });
+            document.getElementById('codingMode').addEventListener('change', () => {
+                syncModeCards('coding');
+                updateLivePreview();
+            });
+
+            // Live inputs
+            ['modelName', 'aiName', 'customPersonality'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateLivePreview);
+            });
+            ['useAiProfile', 'personalityTone', 'enableMemory', 'memoryPersistence', 'rememberPreferences', 'showPreviews'].forEach(id => {
+                document.getElementById(id).addEventListener('change', updateLivePreview);
+            });
+
+            // Appearance live controls
+            document.getElementById('uiTheme').addEventListener('change', (e) => {
+                applyTheme(e.target.value);
+                updateLivePreview();
+            });
+            document.getElementById('fontSize').addEventListener('input', (e) => {
+                updateFontSize(e.target.value);
+                updateLivePreview();
+            });
+            document.getElementById('compactLayout').addEventListener('change', (e) => {
+                applyCompactMode(e.target.checked);
+                updateLivePreview();
+            });
+
+            // System theme dynamic listener
+            systemDarkMedia.addEventListener('change', () => {
+                if (document.getElementById('uiTheme').value === 'system') {
+                    applyTheme('system');
+                }
+            });
+
+            // Prompt presets
+            document.querySelectorAll('.preset-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const preset = PROMPT_PRESETS[chip.dataset.preset];
+                    if (preset) {
+                        document.getElementById('customPersonality').value = preset;
+                        updateLivePreview();
+                    }
+                });
+            });
+
+            // Actions
+            document.getElementById('saveBtn').addEventListener('click', saveSettings);
+            document.getElementById('discardBtn').addEventListener('click', discardChanges);
+
+            const resetDialog = document.getElementById('resetDialog');
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                if (typeof resetDialog.showModal === 'function') {
+                    resetDialog.showModal();
+                } else if (confirm('Reset all AI modes and UI settings to their defaults?')) {
+                    populateForm(defaultSettings);
+                    saveSettings();
+                }
+            });
+            document.getElementById('resetCancelBtn').addEventListener('click', () => resetDialog.close());
+            document.getElementById('resetConfirmBtn').addEventListener('click', async () => {
+                resetDialog.close();
+                populateForm(defaultSettings);
+                await saveSettings();
+                showToast('Settings reset to defaults.', 'info');
+            });
+            resetDialog.addEventListener('click', (e) => {
+                if (e.target === resetDialog) resetDialog.close();
+            });
+
+            // Ctrl/Cmd + S shortcut
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                    saveSettings();
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initEvents();
+            loadSettings();
+        });
+    </script>
+</body>
+</html>

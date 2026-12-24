@@ -1,0 +1,6 @@
+env/
+vault_storage/
+__pycache__/
+*.pyc
+*.log
+.env
